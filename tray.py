@@ -8,6 +8,10 @@ try:
 except Exception:
     pystray = None
     Image = ImageDraw = None
+try:
+    import pystray._win32  # noqa: F401  (Windows tray backend for the .exe)
+except Exception:
+    pass
 
 
 def buat_ikon(ukuran=64):

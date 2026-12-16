@@ -8,6 +8,10 @@ try:
     from PIL import Image, ImageDraw, ImageTk
 except Exception:
     Image = ImageDraw = ImageTk = None
+try:
+    import PIL._tkinter_finder  # noqa: F401  (needed so the .exe can show images)
+except Exception:
+    pass
 
 if getattr(sys, "frozen", False):
     FOLDER = os.path.dirname(sys.executable)
@@ -197,7 +201,17 @@ def rounded_photo(w, h, r, fill, outline="", bg="white"):
         outline=outline or None,
         width=SS if outline else 0,
     )
-    return ImageTk.PhotoImage(big.resize((w, h), Image.LANCZOS))
+    return buat_photo(big.resize((w, h), Image.LANCZOS))
+
+
+def buat_photo(img):
+    """PIL image -> Tk PhotoImage, or None if impossible (never crashes)."""
+    if ImageTk is None or img is None:
+        return None
+    try:
+        return ImageTk.PhotoImage(img)
+    except Exception:
+        return None
 
 
 def _isi(img):

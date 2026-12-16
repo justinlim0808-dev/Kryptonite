@@ -6,6 +6,10 @@ try:
     from PIL import Image, ImageDraw, ImageTk
 except Exception:
     Image = ImageDraw = ImageTk = None
+try:
+    import PIL._tkinter_finder  # noqa: F401  (needed so the .exe can show images)
+except Exception:
+    pass
 
 import utils
 from list_manager import TampilanList
@@ -162,9 +166,9 @@ class App(tk.Tk):
                 pass
         self.ikon_jendela = []
         for ukuran in (256, 64, 32, 16):
-            gambar = utils.ikon_tray(ukuran)
-            if gambar is not None:
-                self.ikon_jendela.append(ImageTk.PhotoImage(gambar))
+            foto = utils.buat_photo(utils.ikon_tray(ukuran))
+            if foto is not None:
+                self.ikon_jendela.append(foto)
         if self.ikon_jendela:
             try:
                 self.iconphoto(True, *self.ikon_jendela)  # True = also used by popups
@@ -174,7 +178,7 @@ class App(tk.Tk):
     def _buat_kartu_logo(self):
         """White rounded card with the full logo, rendered smooth (anti-aliased)."""
         logo = utils.logo_penuh()
-        if logo is None or ImageTk is None:
+        if logo is None or Image is None:
             return None
         w, h, ss = 152, 112, utils.SS
         kartu = Image.new("RGBA", (w * ss, h * ss), SIDEBAR)
@@ -183,7 +187,7 @@ class App(tk.Tk):
         )
         logo.thumbnail(((w - 20) * ss, (h - 16) * ss), Image.LANCZOS)
         kartu.alpha_composite(logo, ((w * ss - logo.width) // 2, (h * ss - logo.height) // 2))
-        return ImageTk.PhotoImage(kartu.resize((w, h), Image.LANCZOS))
+        return utils.buat_photo(kartu.resize((w, h), Image.LANCZOS))
 
     def show_page(self, nama):
         for halaman in self.pages.values():
